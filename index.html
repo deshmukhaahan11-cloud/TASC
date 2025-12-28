@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>T.A.S.C – Threat Analysis & Surveillance Cell</title>
+
+<!-- REAL MAP LIBRARY -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#021427;
+    color:#00ccff;
+}
+
+/* LOGIN */
+#loginBox{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+.box{
+    background:#031d3a;
+    padding:30px;
+    width:320px;
+    border:2px solid #00ccff;
+    text-align:center;
+}
+.box input{
+    width:90%;
+    padding:10px;
+    margin:10px 0;
+    background:black;
+    color:#00ccff;
+    border:1px solid #00ccff;
+}
+.box button{
+    padding:10px 20px;
+    background:#00ccff;
+    border:none;
+    cursor:pointer;
+}
+#error{color:red}
+
+/* DASHBOARD */
+#dashboard{display:none}
+header{
+    background:#031d3a;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    border-bottom:2px solid #00ccff;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    padding:20px;
+}
+.panel{
+    border:1px solid #00ccff;
+    padding:15px;
+    background:#041f40;
+    text-align:center;
+    cursor:pointer;
+}
+.panel:hover{background:#063a6a}
+
+/* MODAL */
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.95);
+    padding:15px;
+}
+.close{
+    float:right;
+    cursor:pointer;
+    color:red;
+    font-size:20px;
+}
+
+/* MAP */
+.map{
+    width:100%;
+    height:85vh;
+    border:2px solid #00ccff;
+}
+
+/* BLINKING DOT */
+.dot{
+    width:10px;
+    height:10px;
+    background:red;
+    border-radius:50%;
+    animation:blink 1s infinite;
+}
+@keyframes blink{
+    0%{opacity:1}
+    50%{opacity:0}
+    100%{opacity:1}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <div class="box">
+    <h2>T.A.S.C</h2>
+    <p>Threat Analysis & Surveillance Cell</p>
+    <input id="user" placeholder="TASC Code">
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="checkLogin()">LOGIN</button>
+    <p id="error"></p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+<header>T.A.S.C – Threat Analysis & Surveillance Cell</header>
+
+<div class="grid">
+  <div class="panel" onclick="openModal('worldModal')">🚨 RED ALERT</div>
+  <div class="panel" onclick="openModal('indiaModal')">🔐 TOP SECRET FILES</div>
+  <div class="panel" onclick="openModal('networkModal')">🌍 WORLDWIDE NETWORK</div>
+  <div class="panel" onclick="nightAction()">⚠ ALERT</div>
+</div>
+</div>
+
+<!-- WORLD MAP -->
+<div id="worldModal" class="modal">
+<span class="close" onclick="closeModal('worldModal')">X</span>
+<h2>WORLD THREAT MAP</h2>
+<div id="worldMap" class="map"></div>
+</div>
+
+<!-- INDIA MAP -->
+<div id="indiaModal" class="modal">
+<span class="close" onclick="closeModal('indiaModal')">X</span>
+<h2>INDIA – AGENTS & NSG</h2>
+<div id="indiaMap" class="map"></div>
+</div>
+
+<!-- BIG WORLD -->
+<div id="networkModal" class="modal">
+<span class="close" onclick="closeModal('networkModal')">X</span>
+<h2>WORLDWIDE NETWORK</h2>
+<div id="bigWorldMap" class="map"></div>
+</div>
+
+<script>
+let worldMap, indiaMap, bigWorldMap;
+
+/* LOGIN CHECK */
+function checkLogin(){
+    const u = document.getElementById("user").value;
+    const p = document.getElementById("pass").value;
+
+    if(
+        (u==="TASC1" || u==="TASC2" || u==="TASC3" || u==="TASC4")
+        && p==="RED"
+    ){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("dashboard").style.display="block";
+    }else{
+        document.getElementById("error").innerText="ACCESS DENIED";
+    }
+}
+
+/* MODALS */
+function openModal(id){
+    document.getElementById(id).style.display="block";
+    setTimeout(loadMaps,300);
+}
+function closeModal(id){
+    document.getElementById(id).style.display="none";
+}
+
+/* ALERT */
+function nightAction(){
+    alert("⚠ NIGHT ACTION INITIATED");
+}
+
+/* MAPS */
+function loadMaps(){
+
+if(!worldMap){
+    worldMap=L.map("worldMap").setView([20,0],2);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(worldMap);
+    addDots(worldMap,[[40,-74],[51,0],[35,139],[28,77]]);
+}
+
+if(!indiaMap){
+    indiaMap=L.map("indiaMap").setView([22.5,78.9],5);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(indiaMap);
+    addDots(indiaMap,[[28.6,77.2],[19.07,72.87],[13.08,80.27]]);
+}
+
+if(!bigWorldMap){
+    bigWorldMap=L.map("bigWorldMap").setView([20,0],2);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(bigWorldMap);
+    addDots(bigWorldMap,[[34,-118],[48,2],[55,37],[35,139]]);
+}
+}
+
+function addDots(map,locations){
+    locations.forEach(l=>{
+        L.marker(l,{icon:L.divIcon({className:'dot'})}).addTo(map);
+    });
+}
+</script>
+
+</body>
+</html>
